@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_zone_macros.html" import state_badge, zone_meta %}
+{% from "_refresh_macros.html" import refresh_button %}
 {% block content %}
   <a class="back" href="/">← Все пользователи</a>
   <h1>💧 Полив</h1>
@@ -17,27 +18,30 @@
         <option value="" {% if not status_filter %}selected{% endif %}>Все зоны ({{ total }})</option>
         <option value="{{ filter_due }}" {% if status_filter == filter_due %}selected{% endif %}>Пора поливать ({{ due_count }})</option>
       </select>
+      {{ refresh_button("watering-filter-select watering-results", "Обновить список — подтягивает свежие зоны без сброса фильтра") }}
       <noscript><input type="submit" class="primary" value="Применить"></noscript>
     </form>
   </div>
 
-  {% if not items %}
-    <p class="empty">{% if status_filter %}Сейчас поливать ничего не нужно.{% else %}Пока нет ни одной зоны полива.{% endif %}</p>
-  {% else %}
-    <ul class="zones zones--flat">
-      {% for z in items %}
-        {% set zone = z.zone %}
-        <li class="zone">
-          <div class="zone-top">
-            <span class="zone-name">{{ zone.name }}</span>
-            {{ state_badge(z.state) }}
-          </div>
-          <div class="zone-owner">
-            <a href="/users/{{ z.user.id }}#watering">{{ z.user.display_name }}</a>
-          </div>
-          {{ zone_meta(z) }}
-        </li>
-      {% endfor %}
-    </ul>
-  {% endif %}
+  <div id="watering-results">
+    {% if not items %}
+      <p class="empty">{% if status_filter %}Сейчас поливать ничего не нужно.{% else %}Пока нет ни одной зоны полива.{% endif %}</p>
+    {% else %}
+      <ul class="zones zones--flat">
+        {% for z in items %}
+          {% set zone = z.zone %}
+          <li class="zone">
+            <div class="zone-top">
+              <span class="zone-name">{{ zone.name }}</span>
+              {{ state_badge(z.state) }}
+            </div>
+            <div class="zone-owner">
+              <a href="/users/{{ z.user.id }}#watering">{{ z.user.display_name }}</a>
+            </div>
+            {{ zone_meta(z) }}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_refresh_macros.html" import refresh_button %}
 {% block content %}
   <a class="back" href="/">← Все пользователи</a>
   <h1>Логи ИИ-агента</h1>
@@ -14,12 +15,7 @@
           <option value="{{ a }}" {% if action_filter == a %}selected{% endif %}>{{ a }}</option>
         {% endfor %}
       </select>
-      <button type="button" id="ai-log-refresh-btn" class="icon-btn" title="Обновить список — подтягивает новые логи без сброса фильтра и страницы">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-          <path d="M20 12a8 8 0 1 1-2.34-5.66" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          <path d="M20 4v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
+      {{ refresh_button("ai-log-results", "Обновить список — подтягивает новые логи без сброса фильтра и страницы") }}
       <noscript><input type="submit" class="primary" value="Применить"></noscript>
     </form>
   </div>

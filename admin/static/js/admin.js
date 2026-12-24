@@ -118,16 +118,11 @@ document.addEventListener("submit", (event) => {
   }
 });
 
-// ---------- Обновление списка логов ИИ без перезагрузки страницы (/ai-logs) ----------
+// ---------- Обновление списков без перезагрузки страницы (/ai-logs, /watering, /medicines) ----------
 
-(function initAiLogRefresh() {
-  const btn = document.getElementById("ai-log-refresh-btn");
-  if (!btn) return;
-
+document.querySelectorAll("[data-refresh]").forEach((btn) => {
   btn.addEventListener("click", async () => {
     if (btn.classList.contains("is-loading")) return;
-    const results = document.getElementById("ai-log-results");
-    if (!results) return;
 
     btn.classList.add("is-loading");
     btn.disabled = true;
@@ -138,18 +133,18 @@ document.addEventListener("submit", (event) => {
       if (!response.ok) throw new Error(`Неожиданный статус ответа: ${response.status}`);
 
       const html = await response.text();
-      const freshResults = new DOMParser().parseFromString(html, "text/html").getElementById("ai-log-results");
-      if (freshResults) {
-        // Переставляем ссылку на актуальный узел — после replaceWith прошлый
-        // #ai-log-results больше не в DOM, поэтому на следующий клик заново
-        // ищем его по id (см. начало обработчика), а не держим в замыкании.
-        document.getElementById("ai-log-results").replaceWith(freshResults);
-      }
+      const freshDoc = new DOMParser().parseFromString(html, "text/html");
+      btn.dataset.refresh.split(" ").forEach((id) => {
+        // Ищем по id на каждый клик: после replaceWith прошлый узел уже не в DOM.
+        const current = document.getElementById(id);
+        const fresh = freshDoc.getElementById(id);
+        if (current && fresh) current.replaceWith(fresh);
+      });
     } catch (err) {
-      console.error("Не удалось обновить логи ИИ:", err);
+      console.error("Не удалось обновить список:", err);
     } finally {
       btn.classList.remove("is-loading");
       btn.disabled = false;
     }
   });
-})();
+});
